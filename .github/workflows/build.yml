@@ -1,0 +1,20 @@
+name: Build CoronaLights
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get AML headers
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AML_Template /tmp/aml
+          H=$(dirname "$(find /tmp/aml -name amlmod.h | head -1)")
+          cp -r "$H" jni/mod
+      - name: Get Dear ImGui
+        run: git clone --depth 1 --branch v1.90.9 https://github.com/ocornut/imgui jni/imgui
+      - name: Build 32-bit + 64-bit (with menu)
+        run: ${ANDROID_NDK_HOME}/ndk-build CL_MENU=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CoronaLights-so
+          path: libs/
